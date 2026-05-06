@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESL Mastery System — by Thulz</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#C9A84C; --gold-dim:#8B6F2E; --gold-light:rgba(201,168,76,0.12); --gold-glow:rgba(201,168,76,0.25);
+  --ink:#0C0C0E; --surface:#111114; --surface2:#18181D; --surface3:#1F1F26;
+  --border:rgba(201,168,76,0.18); --border-dim:rgba(255,255,255,0.07);
+  --text:#F0EDE6; --text-60:rgba(240,237,230,0.6); --text-30:rgba(240,237,230,0.3);
+  --teal:#2EC4B6; --red:#E05C5C; --green:#4CAF7D; --amber:#D4821A;
+  --r:10px; --rs:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--ink);color:var(--text);min-height:100vh;font-size:14px;line-height:1.65;overflow-x:hidden}
+
+/* LOCK SCREEN */
+#lockScreen{position:fixed;inset:0;background:var(--ink);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.lk-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(201,168,76,0.09) 0%,transparent 70%),radial-gradient(ellipse 40% 60% at 100% 100%,rgba(46,196,182,0.04) 0%,transparent 60%)}
+.lk-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.04) 1px,transparent 1px);background-size:60px 60px}
+.lk-inner{position:relative;z-index:2;width:430px;max-width:92vw;text-align:center}
+.lk-crest{width:74px;height:74px;border:1.5px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 22px;font-size:30px;background:var(--gold-light);box-shadow:0 0 40px var(--gold-glow)}
+.lk-brand{font-family:'Cormorant Garamond',serif;font-size:11px;font-weight:600;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.lk-title{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;line-height:1.15;margin-bottom:6px}
+.lk-sub{font-size:13px;color:var(--text-60);margin-bottom:34px}
+.lk-form{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:28px}
+.lk-label{font-size:10.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;display:block;text-align:left}
+.lk-input{width:100%;background:var(--surface3);border:1px solid var(--border-dim);border-radius:var(--rs);padding:14px 16px;color:var(--text);font-size:15px;font-family:'DM Sans',sans-serif;letter-spacing:0.18em;text-align:center;margin-bottom:14px;transition:border-color 0.2s;outline:none}
+.lk-input:focus{border-color:var(--gold)}
+.lk-input.err{border-color:var(--red);animation:shake 0.3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.lk-btn{width:100%;padding:14px;background:var(--gold);border:none;border-radius:var(--rs);color:var(--ink);font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;letter-spacing:0.05em;cursor:pointer;transition:all 0.2s}
+.lk-btn:hover{background:#D4B060;transform:translateY(-1px)}
+.lk-err{color:var(--red);font-size:12px;margin-top:10px;display:none;line-height:1.5}
+.lk-err.show{display:block}
+.lk-note{margin-top:20px;font-size:11.5px;color:var(--text-30);line-height:1.65}
+.lk-note strong{color:var(--gold)}
+
+/* FLASH BANNER */
+#flashBanner{background:linear-gradient(90deg,#7B1500,#C03000,#7B1500);padding:10px 20px;text-align:center;font-size:13px;position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.fl-badge{background:#fff;color:#C03000;font-size:9.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:3px 9px;border-radius:4px}
+.fl-text{color:#fff}
+.fl-price{color:#FFD580;font-weight:700;font-size:15px}
+.fl-timer{background:rgba(0,0,0,0.35);border-radius:6px;padding:4px 11px;color:#FFD580;font-weight:700;font-size:13px;font-family:monospace;letter-spacing:0.05em}
+.fl-spots{color:rgba(255,255,255,0.8);font-size:12px}
+
+/* LAYOUT */
+.layout{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:265px;background:var(--surface);border-right:1px solid var(--border-dim);flex-shrink:0;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.sb-logo{padding:22px 20px 16px;border-bottom:1px solid var(--border-dim)}
+.sb-brand{font-family:'Cormorant Garamond',serif;font-size:10px;font-weight:600;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.sb-title{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--text);line-height:1.25}
+.sb-student{margin-top:5px;font-size:11.5px;color:var(--text-60)}
+.sb-student strong{color:var(--gold)}
+.sb-nav{padding:12px 10px;flex:1}
+.sb-sec-label{font-size:9.5px;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-30);padding:0 10px;margin:14px 0 5px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--rs);cursor:pointer;color:var(--text-60);font-size:13px;font-weight:400;transition:all 0.15s;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif;margin-bottom:2px}
+.sb-item:hover{background:var(--surface2);color:var(--text)}
+.sb-item.active{background:var(--gold-light);color:var(--gold);border:1px solid var(--border)}
+.sb-icon{width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:13px;background:var(--surface3);flex-shrink:0}
+.sb-item.active .sb-icon{background:var(--gold-light)}
+.sb-check{margin-left:auto;width:14px;height:14px;border-radius:50%;background:var(--teal);display:none;align-items:center;justify-content:center;font-size:8px;color:#fff}
+.sb-item.done .sb-check{display:flex}
+.sb-bottom{padding:14px 20px;border-top:1px solid var(--border-dim)}
+.prog-row{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-30);margin-bottom:6px}
+.prog-track{background:var(--surface3);border-radius:99px;height:3px}
+.prog-fill{height:3px;border-radius:99px;background:linear-gradient(90deg,var(--gold-dim),var(--gold));transition:width 0.4s ease}
+
+/* MAIN */
+.main{margin-left:265px;flex:1;min-height:100vh;background:var(--ink)}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border-dim);padding:14px 34px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.tb-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--text)}
+.tb-sub{font-size:12px;color:var(--text-60);margin-top:1px}
+.tb-right{display:flex;gap:10px}
+.btn{padding:8px 18px;border-radius:var(--rs);font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid var(--border-dim);background:var(--surface2);color:var(--text-60);font-family:'DM Sans',sans-serif;transition:all 0.15s}
+.btn:hover{border-color:var(--border);color:var(--text)}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:600}
+.btn-gold:hover{background:#D4B060;color:var(--ink)}
+
+/* CONTENT */
+.content{padding:34px;max-width:900px}
+.sec-view{display:none}
+.sec-view.active{display:block}
+.sec-hero{margin-bottom:30px;padding-bottom:26px;border-bottom:1px solid var(--border-dim)}
+.sec-tag{display:inline-flex;align-items:center;gap:6px;background:var(--gold-light);border:1px solid var(--border);color:var(--gold);font-size:10.5px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;padding:4px 12px;border-radius:99px;margin-bottom:14px}
+.sec-hero h2{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;line-height:1.1;margin-bottom:10px;color:var(--text)}
+.sec-hero p{font-size:14px;color:var(--text-60);max-width:600px;line-height:1.7}
+.card{background:var(--surface2);border:1px solid var(--border-dim);border-radius:var(--r);padding:24px;margin-bottom:14px}
+.card-g{border-color:var(--border)}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--text);margin-bottom:6px}
+.card-sub{font-size:13px;color:var(--text-60);margin-bottom:18px;line-height:1.65}
+.irow{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border-dim);font-size:13.5px;line-height:1.6;color:var(--text-60)}
+.irow:last-child{border-bottom:none}
+.irow .dot{width:5px;height:5px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:8px}
+.irow strong{color:var(--text);font-weight:500}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.stat{background:var(--surface2);border:1px solid var(--border-dim);border-radius:var(--r);padding:16px}
+.stat .sv{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600}
+.stat .sl{font-size:11.5px;color:var(--text-30);margin-top:3px}
+.flow-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.flow-step{background:var(--surface3);border:1px solid var(--border-dim);border-radius:var(--rs);padding:14px;text-align:center}
+.flow-n{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:700;color:var(--gold);margin:0 auto 8px}
+.flow-step h5{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px}
+.flow-step p{font-size:11.5px;color:var(--text-30);line-height:1.5}
+.checklist{display:flex;flex-direction:column;gap:8px}
+.ck-label{display:flex;align-items:flex-start;gap:12px;cursor:pointer;padding:12px 14px;border-radius:var(--rs);border:1px solid var(--border-dim);transition:all 0.15s;background:var(--surface3)}
+.ck-label:hover{border-color:var(--border)}
+.ck-label.checked{border-color:var(--gold);background:var(--gold-light)}
+.ck-label input{display:none}
+.ck-box{width:18px;height:18px;border:1.5px solid var(--border-dim);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;font-size:10px;color:transparent;transition:all 0.15s}
+.ck-label.checked .ck-box{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.ck-text{font-size:13px;line-height:1.55;color:var(--text-60)}
+.ck-text strong{color:var(--text);font-weight:500;display:block;margin-bottom:2px}
+.plat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plat-card{background:var(--surface3);border:1px solid var(--border-dim);border-radius:var(--r);padding:20px;transition:border-color 0.2s;position:relative}
+.plat-card:hover{border-color:var(--border)}
+.plat-card.rec{border-color:var(--gold)}
+.rec-badge{position:absolute;top:-1px;right:16px;background:var(--gold);color:var(--ink);font-size:9.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:3px 10px;border-radius:0 0 6px 6px}
+.plat-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.plat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.plat-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--text)}
+.plat-tag{font-size:11.5px;color:var(--text-30);margin-top:1px}
+.score-row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.stag{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:500}
+.s-best{background:rgba(76,175,125,0.15);color:var(--green);border:1px solid rgba(76,175,125,0.25)}
+.s-good{background:rgba(201,168,76,0.12);color:var(--gold);border:1px solid rgba(201,168,76,0.2)}
+.plat-steps{list-style:none}
+.plat-steps li{font-size:12.5px;color:var(--text-60);padding:6px 0;border-bottom:1px solid var(--border-dim);display:flex;gap:8px;line-height:1.5}
+.plat-steps li:last-child{border-bottom:none}
+.plat-steps .sn{color:var(--gold);font-weight:600;flex-shrink:0;min-width:14px}
+.comp-wrap{overflow-x:auto}
+.comp-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.comp-table th{padding:10px 13px;background:var(--surface3);color:var(--text-60);font-weight:500;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;border-bottom:1px solid var(--border-dim);text-align:left}
+.comp-table td{padding:10px 13px;border-bottom:1px solid var(--border-dim);color:var(--text-60);vertical-align:middle}
+.comp-table tr:last-child td{border-bottom:none}
+.comp-table tr:hover td{background:var(--surface3)}
+.comp-table td:first-child{font-weight:500;color:var(--text)}
+.winner td{background:var(--gold-light)}
+.winner td:first-child{color:var(--gold)}
+.tick{color:var(--green);font-size:15px}
+.cross{color:var(--red);opacity:0.5}
+.part{color:var(--gold)}
+.funnel-step{display:flex;gap:16px;padding:14px;background:var(--surface3);border:1px solid var(--border-dim);border-radius:var(--rs);margin-bottom:8px}
+.fn{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:700;color:var(--gold);flex-shrink:0}
+.fc h5{font-size:13.5px;font-weight:500;color:var(--text);margin-bottom:3px}
+.fc p{font-size:12.5px;color:var(--text-60);line-height:1.6}
+.script-box{background:var(--surface3);border-left:2px solid var(--gold);border-radius:0 var(--rs) var(--rs) 0;padding:13px 16px;font-size:13px;line-height:1.78;color:var(--text-60);font-style:italic;margin-top:10px}
+.script-label{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:7px;font-style:normal}
+.lang-card{background:var(--surface3);border:1px solid var(--border-dim);border-radius:var(--r);padding:18px;margin-bottom:10px}
+.lang-flag{font-size:22px;margin-bottom:8px}
+.lang-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:6px}
+.lang-body{font-size:13px;color:var(--text-60);line-height:1.65}
+.lang-script{margin-top:10px;background:var(--surface2);border-radius:var(--rs);padding:10px 14px;font-size:12.5px;color:var(--text-30);font-style:italic;line-height:1.7;border-left:2px solid var(--gold)}
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.pf label{font-size:10.5px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:6px}
+.pf select,.pf input{width:100%;font-size:13.5px;border:1px solid var(--border-dim);border-radius:var(--rs);padding:10px 12px;background:var(--surface3);color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.15s}
+.pf select:focus,.pf input:focus{border-color:var(--border)}
+.price-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pc{border-radius:var(--r);padding:18px;text-align:center;border:1px solid var(--border-dim)}
+.pc.intro{background:rgba(201,168,76,0.06);border-color:var(--border)}
+.pc.std{background:rgba(46,196,182,0.06);border-color:rgba(46,196,182,0.2)}
+.pc.bun{background:rgba(155,89,182,0.06);border-color:rgba(155,89,182,0.2)}
+.pc .pclbl{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px}
+.pc.intro .pclbl{color:var(--gold)}
+.pc.std .pclbl{color:var(--teal)}
+.pc.bun .pclbl{color:#9B59B6}
+.pc .pcval{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;color:var(--text)}
+.pc .pcdesc{font-size:11px;color:var(--text-30);margin-top:4px;line-height:1.5}
+.sprint-day{border:1px solid var(--border-dim);border-radius:var(--r);margin-bottom:8px;overflow:hidden;background:var(--surface2)}
+.sp-hdr{display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;transition:background 0.15s}
+.sp-hdr:hover{background:var(--surface3)}
+.sp-dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:700;flex-shrink:0}
+.sp-info{flex:1}
+.sp-info h4{font-size:14px;font-weight:500;color:var(--text)}
+.sp-info p{font-size:12px;color:var(--text-30);margin-top:2px}
+.sp-chev{font-size:11px;color:var(--text-30);transition:transform 0.2s}
+.sp-chev.open{transform:rotate(180deg)}
+.sp-body{display:none;padding:0 18px 16px}
+.sp-body.open{display:block}
+.sp-task{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--border-dim);font-size:13px;color:var(--text-60);line-height:1.55}
+.sp-task:last-of-type{border-bottom:none}
+.sp-task .tn{color:var(--gold);font-weight:600;flex-shrink:0;min-width:16px}
+.tracker-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.ts{border:1.5px dashed var(--border-dim);border-radius:var(--rs);padding:14px 8px;text-align:center;cursor:pointer;transition:all 0.2s;font-size:11px;color:var(--text-30)}
+.ts .tsn{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--border-dim);display:block;margin-bottom:4px}
+.ts:hover{border-color:var(--border);color:var(--text-60)}
+.ts.booked{border:1.5px solid var(--gold);background:var(--gold-light);color:var(--gold)}
+.ts.booked .tsn{color:var(--gold)}
+.bk-count{text-align:center;margin-top:16px;font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:600;color:var(--text)}
+.bk-count span{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:400;color:var(--text-30)}
+.ss-card{border:1px solid var(--border-dim);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.ss-head{padding:11px 16px;background:var(--surface3);display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border-dim)}
+.ss-pill{padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:700}
+.ss-body{padding:14px 16px;font-size:13px;line-height:1.78;color:var(--text-60);font-style:italic;background:var(--surface2)}
+.obj-card{border:1px solid var(--border-dim);border-radius:var(--rs);overflow:hidden;margin-bottom:8px}
+.obj-q{padding:12px 16px;background:rgba(224,92,92,0.08);border-bottom:1px solid var(--border-dim);font-size:13px;font-weight:500;color:#E08080}
+.obj-a{padding:12px 16px;font-size:13px;line-height:1.7;color:var(--text-60);background:var(--surface3)}
+.iki-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.iki-cell{background:var(--surface3);border:1px solid var(--border-dim);border-radius:var(--rs);padding:14px}
+.iki-label{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px}
+.iki-sel{width:100%;font-size:13px;border:1px solid var(--border-dim);border-radius:6px;padding:8px 10px;background:var(--surface2);color:var(--text);font-family:'DM Sans',sans-serif;outline:none}
+.niche-out{display:none;margin-top:14px;background:var(--gold-light);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.niche-lbl{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+@media(max-width:860px){.sidebar{display:none}.main{margin-left:0}.content{padding:18px}.plat-grid{grid-template-columns:1fr}.price-cards{grid-template-columns:1fr}.stats-row{grid-template-columns:1fr 1fr}.flow-grid{grid-template-columns:1fr 1fr}.iki-grid{grid-template-columns:1fr}#flashBanner{font-size:11px;gap:6px}}
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="lk-bg"></div><div class="lk-grid"></div>
+  <div class="lk-inner">
+    <div class="lk-crest">🌍</div>
+    <div class="lk-brand">ESL with Thulz</div>
+    <div class="lk-title">The ESL Mastery System</div>
+    <div class="lk-sub">Premium coaching program — private access only</div>
+    <div class="lk-form">
+      <label class="lk-label" for="codeInput">Enter your access code</label>
+      <input class="lk-input" id="codeInput" type="text" placeholder="THULZ-XXXX" maxlength="10" autocomplete="off" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')unlock()">
+      <button class="lk-btn" onclick="unlock()">Unlock My Program →</button>
+      <div class="lk-err" id="lockErr">Invalid code. Check your welcome email or contact support.</div>
+    </div>
+    <div class="lk-note">This program is single-user licensed.<br>Sharing your code permanently deactivates it.<br><br><strong>Purchased a spot?</strong> Check your email for your unique access code.</div>
+  </div>
+</div>
+
+<!-- FLASH BANNER -->
+<div id="flashBanner">
+  <span class="fl-badge">⚡ Flash Sale</span>
+  <span class="fl-text">The ESL Mastery System</span>
+  <span class="fl-price">$50 <del style="font-size:11px;opacity:0.55;font-weight:400">$297</del></span>
+  <span class="fl-text">—</span>
+  <span class="fl-spots">Only <strong id="spotsLeft" style="color:#FFD580">7</strong> spots left</span>
+  <span class="fl-timer" id="flashTimer">23:59:59</span>
+</div>
+
+<div class="layout">
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-brand">ESL with Thulz</div>
+    <div class="sb-title">Mastery System</div>
+    <div class="sb-student">Welcome, <strong id="stuName">Coach</strong></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec-label">Foundation</div>
+    <button class="sb-item active" onclick="go('dash',this)"><div class="sb-icon">📊</div>Dashboard<div class="sb-check">✓</div></button>
+    <button class="sb-item" onclick="go('ikigai',this)"><div class="sb-icon">🎯</div>Ikigai & Niche<div class="sb-check">✓</div></button>
+    <button class="sb-item" onclick="go('method',this)"><div class="sb-icon">🧠</div>Direct Method<div class="sb-check">✓</div></button>
+    <button class="sb-item" onclick="go('prep',this)"><div class="sb-icon">📋</div>Preparation<div class="sb-check">✓</div></button>
+    <div class="sb-sec-label">Setup</div>
+    <button class="sb-item" onclick="go('platforms',this)"><div class="sb-icon">💻</div>Platforms<div class="sb-check">✓</div></button>
+    <button class="sb-item" onclick="go('comms',this)"><div class="sb-icon">📱</div>Communication Apps<div class="sb-check">✓</div></button>
+    <button class="sb-item" onclick="go('noneng',this)"><div class="sb-icon">🌐</div>Non-English Parents<div class="sb-check">✓</div></button>
+    <button class="sb-item" onclick="go('materials',this)"><div class="sb-icon">📚</div>Materials<div class="sb-check">✓</div></button>
+    <div class="sb-sec-label">Revenue</div>
+    <button class="sb-item" onclick="go('pricing',this)"><div class="sb-icon">💰</div>Pricing<div class="sb-check">✓</div></button>
+    <button class="sb-item" onclick="go('bookings',this)"><div class="sb-icon">📅</div>Get Bookings<div class="sb-check">✓</div></button>
+    <button class="sb-item" onclick="go('sprint',this)"><div class="sb-icon">🚀</div>7-Day Sprint<div class="sb-check">✓</div></button>
+    <div class="sb-sec-label">Close & Retain</div>
+    <button class="sb-item" onclick="go('scripts',this)"><div class="sb-icon">✍️</div>Scripts<div class="sb-check">✓</div></button>
+    <button class="sb-item" onclick="go('objections',this)"><div class="sb-icon">🛡️</div>Handle Objections<div class="sb-check">✓</div></button>
+  </nav>
+  <div class="sb-bottom">
+    <div class="prog-row"><span>Your progress</span><span id="progPct">0%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="tb-title" id="tbTitle">Dashboard</div>
+      <div class="tb-sub" id="tbSub">Your complete ESL business command centre</div>
+    </div>
+    <div class="tb-right">
+      <button class="btn" onclick="prevSec()">← Previous</button>
+      <button class="btn btn-gold" onclick="nextSec()">Next Module →</button>
+    </div>
+  </div>
+  <div class="content">
+<!-- DASHBOARD -->
+<div id="sec-dash" class="sec-view active">
+  <div class="sec-hero">
+    <div class="sec-tag">✦ Welcome to the Program</div>
+    <h2>You made the right investment.</h2>
+    <p>This is the complete system for building a profitable ESL coaching business using the direct approach method — from finding your niche to filling your calendar in 7 days. Work every module in order. Nothing here is filler.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><div class="sv" style="color:var(--gold)">7</div><div class="sl">Days to 3–5 bookings</div></div>
+    <div class="stat"><div class="sv" style="color:var(--teal)">13</div><div class="sl">Modules to complete</div></div>
+    <div class="stat"><div class="sv" style="color:var(--green)">$0</div><div class="sl">Upfront cost to start</div></div>
+    <div class="stat"><div class="sv" style="color:var(--gold)" id="dashDone">0</div><div class="sl">Checklist items done</div></div>
+  </div>
+  <div class="card card-g">
+    <div class="card-title">The three phases</div>
+    <div class="card-sub">Every successful ESL teacher follows this sequence. Do not skip Phase 1 to get to Phase 3 faster.</div>
+    <div class="flow-grid">
+      <div class="flow-step"><div class="flow-n">1</div><h5>Foundation (Days 1–2)</h5><p>Niche, offer, platforms, materials locked in before you talk to anyone</p></div>
+      <div class="flow-step"><div class="flow-n">2</div><h5>Visibility (Days 3–5)</h5><p>Outreach, content, trials, first social proof collected</p></div>
+      <div class="flow-step"><div class="flow-n">3</div><h5>Revenue (Days 6–7)</h5><p>Convert trials to paid, launch referral engine, set up recurring income</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Why the direct approach is your edge</div>
+    <div class="irow"><div class="dot"></div><div><strong>Results happen fast enough that students refer people without being asked.</strong> When someone goes from stuttering to holding a full conversation in 4 weeks, they become your marketing team.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Berlitz has used this method since 1878</strong> — 140+ years of proven results. You are not experimenting. You are inheriting a validated system.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Students speak 60% of every lesson.</strong> Less prep burden for you. More transformation for them. Everyone wins.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>No textbooks required.</strong> A phone, Google account, and this system is everything you need to start earning today.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>You can charge premium rates</strong> because you can demonstrate measurable progress per session — something grammar-focused teachers simply cannot do.</div></div>
+  </div>
+</div>
+
+<!-- IKIGAI -->
+<div id="sec-ikigai" class="sec-view">
+  <div class="sec-hero">
+    <div class="sec-tag">✦ Module 1</div>
+    <h2>Find your niche with Ikigai</h2>
+    <p>Your most profitable niche sits at the intersection of four things. This determines your market, your rates, and who books you without hesitation.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">Ikigai niche generator</div>
+    <div class="card-sub">Select one from each quadrant. Be honest — the right niche feels natural, not forced.</div>
+    <div class="iki-grid">
+      <div class="iki-cell"><div class="iki-label" style="color:var(--teal)">❤️ What you love</div>
+        <select id="ik1" class="iki-sel"><option value="">Choose...</option><option>Real conversations & speaking</option><option>Business communication</option><option>Teaching young children</option><option>Exam coaching (IELTS/TOEFL)</option><option>Pronunciation & accent work</option><option>Confidence building through English</option></select></div>
+      <div class="iki-cell"><div class="iki-label" style="color:var(--gold)">⚡ What you're good at</div>
+        <select id="ik2" class="iki-sel"><option value="">Choose...</option><option>Explaining things clearly</option><option>Building student confidence</option><option>Making lessons fun</option><option>Correcting without discouraging</option><option>Creating structure and routine</option><option>Motivating people to keep going</option></select></div>
+      <div class="iki-cell"><div class="iki-label" style="color:#9B59B6">🌍 What the world needs</div>
+        <select id="ik3" class="iki-sel"><option value="">Choose...</option><option>Job-ready spoken English</option><option>Fluent daily conversation</option><option>Academic English (IELTS / TOEFL)</option><option>Business & workplace English</option><option>English for children (ages 5–12)</option><option>English for teenagers</option><option>Interview preparation in English</option></select></div>
+      <div class="iki-cell"><div class="iki-label" style="color:var(--green)">💎 What people pay for</div>
+        <select id="ik4" class="iki-sel"><option value="">Choose...</option><option>Private 1-on-1 weekly sessions</option><option>Monthly subscription packages</option><option>Intensive bootcamps (2–4 weeks)</option><option>Group classes (3–6 students)</option><option>Corporate team training</option><option>Exam prep crash courses</option><option>After-school kids' programmes</option></select></div>
+    </div>
+    <button class="btn btn-gold" onclick="genNiche()">Generate my niche statement →</button>
+    <div id="nicheOut" class="niche-out"><div class="niche-lbl">Your niche statement</div><p id="nicheText" style="font-size:14px;line-height:1.7;color:var(--text)"></p><p id="nicheAction" style="margin-top:10px;font-size:12.5px;color:var(--gold)"></p></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Top ESL niches by earning potential</div>
+    <div class="irow"><div class="dot"></div><div><strong>Business English — highest rates.</strong> $40–120/hr internationally. Corporate clients are committed, don't cancel, and pay on time. Focus: meetings, emails, presentations, negotiation.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>IELTS/TOEFL exam prep — deadline urgency.</strong> Students have a test date. They book intensively and fast. Upfront packages are easy to close.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Conversational English — easiest to fill.</strong> Widest market. Best starter niche even if you pivot later. Social proof builds fast.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Children's English (5–12) — parent loyalty.</strong> Parents pay without negotiating. Families book term by term. Strong retention = predictable income.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Interview English — emerging, high urgency.</strong> Job seekers preparing for international roles need fast, targeted results. Easy to close because time pressure is real.</div></div>
+  </div>
+</div>
+
+<!-- DIRECT METHOD -->
+<div id="sec-method" class="sec-view">
+  <div class="sec-hero"><div class="sec-tag">✦ Module 2</div><h2>The Direct Approach Method</h2><p>Your teaching philosophy and your USP. Master this and students see results fast enough to refer people without being asked.</p></div>
+  <div class="card">
+    <div class="card-title">The 6 non-negotiable principles</div>
+    <div class="irow"><div class="dot"></div><div><strong>English only from minute one.</strong> No translation — ever. Use demonstration, synonyms, drawing when a word is unknown. Students who hear you think in English start thinking in English themselves.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Real language in context.</strong> Grammar is absorbed through real conversations — not taught as abstract rules. "I need to reschedule our meeting" not "the infinitive is used when..."</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Student speaks 60%, you speak 40%.</strong> Ask open questions. Create the conditions for speaking. You are the coach — they are the athlete.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Immediate gentle correction.</strong> They say "Yesterday I go to the shop," you echo warmly "You went — great, keep going." Never shame. Always encourage forward.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Build on what they know.</strong> Start every lesson with 5 minutes of free talking. Warm up their English brain, gather correction material, and build rapport — all at once.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Homework that creates continuity.</strong> One speaking task (voice note on a topic) + one writing task. Review at the start of next session. This separates serious students from browsers.</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Your 60-minute lesson blueprint</div>
+    <div class="flow-grid" style="grid-template-columns:repeat(2,1fr)">
+      <div class="flow-step"><div class="flow-n">1</div><h5>Warm-up (5–7 min)</h5><p>Free conversation — "How was your week?" Correct naturally. No pressure.</p></div>
+      <div class="flow-step"><div class="flow-n">2</div><h5>Homework review (8–10 min)</h5><p>Play their voice note. Give specific positive feedback. Note recurring errors.</p></div>
+      <div class="flow-step"><div class="flow-n">3</div><h5>Core activity (25–30 min)</h5><p>Topic conversation, role play, or reading + discussion. 5–8 vocab items in context only.</p></div>
+      <div class="flow-step"><div class="flow-n">4</div><h5>Wrap-up & homework (8–10 min)</h5><p>Summarise, assign voice note topic, ask "What was hardest today?"</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- PREPARATION -->
+<div id="sec-prep" class="sec-view">
+  <div class="sec-hero"><div class="sec-tag">✦ Module 3</div><h2>Before you take a single booking</h2><p>Teachers who stay booked are ready before they launch. This checklist is everything a serious student expects when they land in your world.</p></div>
+  <div class="card">
+    <div class="card-title">Pre-launch checklist</div>
+    <div class="card-sub">Do not start outreach until every box is ticked.</div>
+    <div class="checklist" id="ckList">
+      <label class="ck-label" onclick="ck(this)"><input type="checkbox"><div class="ck-box">✓</div><div class="ck-text"><strong>Write your teacher bio</strong>2–3 sentences: who you help, what changes for them, what makes your method different. Student transformation first, credentials second.</div></label>
+      <label class="ck-label" onclick="ck(this)"><input type="checkbox"><div class="ck-box">✓</div><div class="ck-text"><strong>Define your offer precisely</strong>"60-minute weekly 1-on-1 direct approach English sessions for [niche]." Vague offers do not convert.</div></label>
+      <label class="ck-label" onclick="ck(this)"><input type="checkbox"><div class="ck-box">✓</div><div class="ck-text"><strong>Record your 60-second intro video</strong>Speak directly to your ideal student. Landscape on your phone. Warm, energetic, real. Do not script it word for word.</div></label>
+      <label class="ck-label" onclick="ck(this)"><input type="checkbox"><div class="ck-box">✓</div><div class="ck-text"><strong>Create a student intake form</strong>Google Forms (free). Ask: current level, learning goal, availability, what's frustrated them before.</div></label>
+      <label class="ck-label" onclick="ck(this)"><input type="checkbox"><div class="ck-box">✓</div><div class="ck-text"><strong>Design your free 20-min trial lesson</strong>Warm up, one topic, one WOW correction moment, close with your packages. Make them feel progress before they've paid.</div></label>
+      <label class="ck-label" onclick="ck(this)"><input type="checkbox"><div class="ck-box">✓</div><div class="ck-text"><strong>Set up Calendly (free)</strong>Connect to Google Calendar. Copy booking link. This goes in every bio, DM, and post. Never make a student ask when you're free.</div></label>
+      <label class="ck-label" onclick="ck(this)"><input type="checkbox"><div class="ck-box">✓</div><div class="ck-text"><strong>Set up payment method</strong>PayPal, PayFast (SA), Wise, or bank transfer. Decide before launch — don't figure it out when someone's ready to pay you.</div></label>
+      <label class="ck-label" onclick="ck(this)"><input type="checkbox"><div class="ck-box">✓</div><div class="ck-text"><strong>Prepare 3 lesson templates</strong>Beginner / Intermediate / Advanced. Warm-up, core activity, wrap-up for each. You are not improvising from scratch every session.</div></label>
+      <label class="ck-label" onclick="ck(this)"><input type="checkbox"><div class="ck-box">✓</div><div class="ck-text"><strong>Build one professional social profile</strong>Instagram or Facebook first. Clear bio: who you teach, what changes. Three posts live before you start outreach.</div></label>
+    </div>
+  </div>
+</div>
+
+<!-- PLATFORMS -->
+<div id="sec-platforms" class="sec-view">
+  <div class="sec-hero"><div class="sec-tag">✦ Module 4</div><h2>Teaching platforms — where you work</h2><p>You need two platforms: one for live community and sessions, one for structured learning. Both are free.</p></div>
+  <div class="plat-grid" style="margin-bottom:14px">
+    <div class="plat-card rec">
+      <div class="rec-badge">⭐ Recommended</div>
+      <div class="plat-header"><div class="plat-icon" style="background:#5865F220">💬</div><div><div class="plat-name">Discord</div><div class="plat-tag">Live sessions + community HQ</div></div></div>
+      <div class="score-row"><span class="stag s-best">Best for community</span><span class="stag s-best">Free forever</span><span class="stag s-good">Group sessions</span></div>
+      <ul class="plat-steps">
+        <li><span class="sn">1.</span>Create a free server named your brand: "English with [Your Name]"</li>
+        <li><span class="sn">2.</span>Add channels: #welcome, #resources, #homework, #speaking-practice, #ask-anything</li>
+        <li><span class="sn">3.</span>Create voice channels per level: Beginners Lounge, Intermediate Room, Advanced Club</li>
+        <li><span class="sn">4.</span>Use Stage Events for weekly free group speaking sessions — builds community and trust</li>
+        <li><span class="sn">5.</span>Pin your Calendly booking link in #welcome with a warm personal message</li>
+        <li><span class="sn">6.</span>Enable Community Server (free) for announcement channels and member insights</li>
+        <li><span class="sn">7.</span>Install Carl-bot or MEE6 (free) for auto-welcome messages and level roles</li>
+      </ul>
+    </div>
+    <div class="plat-card">
+      <div class="plat-header"><div class="plat-icon" style="background:#1a73e820">🎓</div><div><div class="plat-name">Google Classroom</div><div class="plat-tag">Structured learning + assignments</div></div></div>
+      <div class="score-row"><span class="stag s-best">Best for structure</span><span class="stag s-best">Free forever</span><span class="stag s-good">1-on-1 lessons</span></div>
+      <ul class="plat-steps">
+        <li><span class="sn">1.</span>Create one class per level: "Beginner English — [Your Name]"</li>
+        <li><span class="sn">2.</span>Upload weekly lesson PDFs as Classwork, organised by topic and week</li>
+        <li><span class="sn">3.</span>Use Assignments for homework — students submit directly in platform</li>
+        <li><span class="sn">4.</span>Link your intake form in Classroom so new students complete it first</li>
+        <li><span class="sn">5.</span>Schedule 1-on-1s through Google Meet — free, professional, integrates with Calendar</li>
+        <li><span class="sn">6.</span>Post weekly Announcements: "This week we're focusing on [topic]..."</li>
+        <li><span class="sn">7.</span>Use built-in rubric tool — students see their own progress in real time</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Platform-to-task guide</div>
+    <div class="irow"><div class="dot"></div><div><strong>1-on-1 live sessions</strong> — Google Meet (free) or Zoom free tier. Zoom is more stable for 45+ minute sessions.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Group classes</strong> — Discord Stage (community feel) or Zoom (more professional). Choose based on your niche.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Homework & assignments</strong> — Google Classroom. Far more organised than sending files over WhatsApp.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Bookings & scheduling</strong> — Calendly (free) integrated with Google Calendar. One link eliminates all back-and-forth.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Payments</strong> — PayPal (global), Wise (cheapest international transfer fees), or direct bank transfer. Never delay payment setup.</div></div>
+  </div>
+</div>
+
+<!-- COMMUNICATION APPS -->
+<div id="sec-comms" class="sec-view">
+  <div class="sec-hero"><div class="sec-tag">✦ Module 5 — Communications</div><h2>Which app to use and why WhatsApp wins</h2><p>How you communicate with prospects determines how fast they book, how much they trust you, and whether they refer people. Choose one primary platform. Here is the full breakdown.</p></div>
+  <div class="card card-g">
+    <div class="card-title">The verdict: WhatsApp Business is your primary tool</div>
+    <div class="card-sub">Here is the data — and when to use the others.</div>
+    <div class="irow"><div class="dot"></div><div><strong>98% open rate on WhatsApp messages</strong> vs 20% for email and 6% for Facebook posts. When you send a message on WhatsApp, it gets read — almost always within minutes. No other platform comes close.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Everyone in your target market has it.</strong> Especially across Africa, Asia, Latin America, and Europe — your most likely student regions. It is the default communication tool for parents and working adults globally.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Voice notes are your secret weapon.</strong> A 30-second voice note from you is worth 10 text messages. It showcases your voice, warmth, and English fluency — it pre-sells you before the trial even starts.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>WhatsApp Business (free app) adds professionalism:</strong> business name, auto-reply when you're in sessions, quick reply shortcuts, a catalogue feature for your packages, and away messages. Download and switch today.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Broadcast lists (not groups)</strong> — add all prospects to a broadcast list. They receive your messages as personal DMs, not group notifications. This feels warm, not spammy. Up to 256 contacts per list.</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Full platform comparison — choose your stack</div>
+    <div class="comp-wrap">
+      <table class="comp-table">
+        <thead><tr><th>App</th><th>Best for</th><th>Open rate</th><th>Voice notes</th><th>Group chats</th><th>Auto-reply</th><th>Cost</th></tr></thead>
+        <tbody>
+          <tr class="winner"><td>📱 WhatsApp Business</td><td>Primary client comms</td><td style="color:var(--green)">98%</td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td><td>Free</td></tr>
+          <tr><td>📧 Gmail</td><td>Invoices, formal docs</td><td style="color:var(--red)">20%</td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="part">⚠</span></td><td>Free</td></tr>
+          <tr><td>💬 Telegram</td><td>Content channels, scale</td><td style="color:var(--gold)">45%</td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td><td>Free</td></tr>
+          <tr><td>📘 Facebook Messenger</td><td>Warm leads from FB groups</td><td style="color:var(--gold)">40%</td><td><span class="tick">✓</span></td><td><span class="part">⚠</span></td><td><span class="part">⚠</span></td><td>Free</td></tr>
+          <tr><td>📸 Instagram DMs</td><td>Warm leads from Reels</td><td style="color:var(--gold)">38%</td><td><span class="tick">✓</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td>Free</td></tr>
+          <tr><td>💼 LinkedIn Messages</td><td>Corporate / Business English</td><td style="color:var(--gold)">35%</td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td>Free</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Setting up WhatsApp Business — step by step</div>
+    <div class="funnel-step"><div class="fn">1</div><div class="fc"><h5>Download WhatsApp Business</h5><p>Free on Android and iOS. Register with your teaching number. You can run it alongside your personal WhatsApp on the same phone.</p></div></div>
+    <div class="funnel-step"><div class="fn">2</div><div class="fc"><h5>Build your business profile</h5><p>Business name: "ESL with [Your Name]". Description: your niche in 1 sentence. Add your Calendly link as your website. Upload a clear, warm profile photo — not a logo.</p></div></div>
+    <div class="funnel-step"><div class="fn">3</div><div class="fc"><h5>Create Quick Replies</h5><p>Shortcuts for your most-sent messages. Type /trial → full trial offer message appears. Type /pricing → your packages appear. Type /book → your Calendly link appears. This saves hours weekly.</p></div></div>
+    <div class="funnel-step"><div class="fn">4</div><div class="fc"><h5>Set your Away Message</h5><p>"Thanks for reaching out! I'm currently in a session. I'll respond within 2 hours. In the meantime, book your free 20-min trial here: [Calendly link]" — converts enquiries while you're teaching.</p></div></div>
+    <div class="funnel-step"><div class="fn">5</div><div class="fc"><h5>Use voice notes for warm leads</h5><p>When a prospect shows interest, reply with a warm 30-second voice note before switching to text. They hear your English, your warmth, and your confidence all at once. This one habit dramatically increases trial bookings.</p></div></div>
+    <div class="script-box"><div class="script-label">📱 Your communication flow</div>Lead finds you (social / referral) → DM on that platform → Move to WhatsApp as fast as possible → Trial booked via Calendly → Google Meet session → WhatsApp follow-up with pricing → Payment → Google Classroom onboarding → WhatsApp ongoing relationship → Referral ask on WhatsApp after session 2 or 3</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Recommended app stack — what to download today</div>
+    <div class="irow"><div class="dot"></div><div><strong>WhatsApp Business</strong> — install first. Primary for all client communication, trials, follow-ups, referrals, and progress updates.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Telegram</strong> — create a public channel to broadcast your content to followers without needing their numbers. Great for nurturing large audiences at scale.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Facebook Messenger</strong> — keep active because your Facebook group strategy generates DMs here. Respond within 1 hour — lead windows are short.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Instagram DMs</strong> — set a quick reply for anyone who follows after seeing your Reels: "Thanks for following! Are you working on your English? I have a free trial available this week 😊"</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Calendly (free)</strong> — not a messaging app but essential. Your single booking link in every bio, message, and post. Never do scheduling manually again.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Gmail</strong> — for invoices, formal welcome emails, and package confirmations. Send a confirmation email within 24 hours of every new booking.</div></div>
+  </div>
+</div>
+
+<!-- NON-ENGLISH PARENTS -->
+<div id="sec-noneng" class="sec-view">
+  <div class="sec-hero"><div class="sec-tag">✦ Module 6 — Non-English Parents</div><h2>Booking children's lessons across language barriers</h2><p>Many of your best students will be children. Their parents — the ones paying you — may speak little to no English. Here is the exact strategy to close these bookings professionally and warmly.</p></div>
+  <div class="card card-g">
+    <div class="card-title">Understanding the three-way relationship</div>
+    <div class="flow-grid">
+      <div class="flow-step"><div class="flow-n">1</div><h5>The Parent (buyer)</h5><p>Controls payment and scheduling. Communicate in their language. Your job: earn their trust.</p></div>
+      <div class="flow-step"><div class="flow-n">2</div><h5>The Child (student)</h5><p>Your actual teaching relationship. English only from lesson one. Warm, playful, encouraging always.</p></div>
+      <div class="flow-step"><div class="flow-n">3</div><h5>You (the bridge)</h5><p>Translate progress into the parent's language. Teach the child in English. Keep both confident and informed.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Tools for communicating across language barriers</div>
+    <div class="irow"><div class="dot"></div><div><strong>Google Translate app (free) — your most important tool.</strong> Type your message in English, translate to the parent's language, send on WhatsApp. They reply in their language, paste it back to read. Simple and it works well for most languages.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>DeepL Translate (free app + web)</strong> — more accurate than Google Translate for nuanced or formal language, especially European languages. Use this for your welcome letters and monthly progress reports.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>WhatsApp's own translation feature</strong> — press and hold any received message → Translate. Now live in most regions. No app switching needed for quick reads.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>WhatsApp Business Quick Replies in their language.</strong> Pre-translate your 5 most common messages into Spanish, French, Portuguese, Arabic, or whichever languages your parent market speaks. Save as quick replies. One tap and you're communicating fluently.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>CapCut (free app) for your intro video.</strong> Record your intro video in English, upload to CapCut, auto-generate subtitles, translate them to the parent's language. A parent who sees your video with subtitles in their language will trust you before they've even messaged you.</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Scripts — communicating with non-English parents</div>
+    <div class="card-sub">Write these in English first, then paste into DeepL or Google Translate before sending. Keep the English version so you can understand their replies.</div>
+    <div class="lang-card">
+      <div class="lang-flag">📨</div>
+      <div class="lang-title">First contact reply (translate before sending)</div>
+      <div class="lang-body">When a parent contacts you about their child — send this as your very first reply.</div>
+      <div class="lang-script">"Hello! Thank you so much for reaching out about your child. I completely understand — please feel free to message me in [their language] and I will respond clearly with the help of translation. My lessons with your child are always in English — that is how they learn fastest — but our communication can be in whatever language is most comfortable for you. I'm looking forward to speaking with you!"</div>
+    </div>
+    <div class="lang-card">
+      <div class="lang-flag">📋</div>
+      <div class="lang-title">After the trial — parent update (translate before sending)</div>
+      <div class="lang-body">Send within 24 hours of the first session. This converts more parents than any sales message.</div>
+      <div class="lang-script">"Hello [Parent name]! [Child's name] did wonderfully in our first session today. They were enthusiastic and not shy at all — a great sign! We worked on [topic e.g. greetings and basic introductions] and [child] already used [specific win e.g. 'five new phrases correctly without prompting']. I am confident that with regular weekly sessions, you will see clear progress within the first month. Here are my package options: [list packages]. Please ask any questions at all — I am happy to answer in [their language]."</div>
+    </div>
+    <div class="lang-card">
+      <div class="lang-flag">📊</div>
+      <div class="lang-title">Monthly progress report (translate before sending)</div>
+      <div class="lang-body">Send at month-end. This is your #1 retention tool for children's families.</div>
+      <div class="lang-script">"Hello [Parent name], here is [Child's name]'s English progress for [Month]. Topics covered: [list]. Strongest improvement: [area]. Milestone reached: [e.g. can now introduce themselves and describe their day confidently]. Next focus: [goal]. [Child] is a wonderful student — they try hard and grow every week. Thank you for this investment in their future."</div>
+    </div>
+    <div class="lang-card">
+      <div class="lang-flag">💡</div>
+      <div class="lang-title">Tips to make cross-language communication work</div>
+      <div class="lang-body">Use short, simple sentences in your English before translating — complex sentences lose accuracy. Always number your key points: "1. Sessions are Tuesdays at 4pm. 2. Payment is due on the 1st." Numbers cross language barriers better than paragraphs. If a parent speaks even basic English, try a brief voice call — hearing a warm human voice builds trust faster than any translation. Consider a bilingual virtual assistant on Fiverr ($5–10/hr) for your parent communications if non-English families become a large part of your client base. The cost is covered by one extra booking per month.</div>
+    </div>
+  </div>
+</div>
+
+<!-- MATERIALS -->
+<div id="sec-materials" class="sec-view">
+  <div class="sec-hero"><div class="sec-tag">✦ Module 7</div><h2>Teaching materials that work</h2><p>The best teachers curate great resources and adapt them — they don't create everything from scratch. Start free. Invest when you're earning.</p></div>
+  <div class="card">
+    <div class="card-title">Essential free resources</div>
+    <div class="irow"><div class="dot"></div><div><strong>British Council — LearnEnglish.britishcouncil.org</strong><br>Lessons, listening, grammar, vocabulary for all levels. Professionally made, always accurate. The gold standard for ESL material.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>ISL Collective — en.islcollective.com</strong><br>1 million+ teacher-made worksheets. Filter by level, topic, and type. Download as PDF instantly. The largest ESL library online.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>TED-Ed & TED Talks — ted.com/ed</strong><br>Real-world listening at natural speed. TED-Ed includes built-in lesson guides. Perfect for intermediate–advanced direct approach lessons.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Newsela — newsela.com</strong><br>Real news articles adapted to 5 reading levels. Read it, discuss it, debate it — direct approach in a single resource.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>BBC Learning English — bbc.co.uk/learningenglish</strong><br>Video lessons, pronunciation, business English, grammar in context. Outstanding for the business English niche.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>ESL Conversation Questions — esl-lounge.com</strong><br>Hundreds of discussion questions by topic. The backbone of any direct approach lesson plan.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Quizlet — quizlet.com</strong><br>Build vocabulary flashcard sets for students. They self-study between sessions. Millions of pre-made sets to use immediately.</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Worth paying for once you're earning</div>
+    <div class="irow"><div class="dot"></div><div><strong>ESL Library — esllibrary.com (~$7/month)</strong><br>Full lesson plans with grammar, reading, discussion, and vocabulary. Saves 3+ hours weekly. Worth it from your first 5 students.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Teachers Pay Teachers — teacherspayteachers.com ($1–15 per unit)</strong><br>Individual lesson units from specialist teachers. Search "ESL direct method" for targeted materials.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Canva for Education — free for teachers</strong><br>Create branded worksheets, flashcard PDFs, and lesson cards. Apply at canva.com/education with your email.</div></div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div id="sec-pricing" class="sec-view">
+  <div class="sec-hero"><div class="sec-tag">✦ Module 8</div><h2>Price your services correctly</h2><p>Most new teachers underprice and attract students who haggle, cancel, and don't do homework. Premium pricing filters for serious students. The direct approach justifies every rand.</p></div>
+  <div class="card">
+    <div class="card-title">Pricing calculator</div>
+    <div class="price-grid">
+      <div class="pf"><label>Experience (years)</label><input type="number" id="pExp" value="1" min="0" max="30" oninput="calcP()"></div>
+      <div class="pf"><label>Your niche</label><select id="pNiche" onchange="calcP()"><option value="1.0">Conversational English</option><option value="1.35">Business English</option><option value="1.3">Exam prep (IELTS/TOEFL)</option><option value="0.9">Children (5–12)</option><option value="1.05">Teens</option><option value="1.1">Interview prep</option></select></div>
+      <div class="pf"><label>Session length</label><select id="pLen" onchange="calcP()"><option value="0.5">30 minutes</option><option value="1" selected>60 minutes</option><option value="1.45">90 minutes</option></select></div>
+      <div class="pf"><label>Currency</label><select id="pCurr" onchange="calcP()"><option value="ZAR|R">ZAR — South African Rand</option><option value="USD|$">USD — US Dollar</option><option value="GBP|£">GBP — British Pound</option><option value="EUR|€">EUR — Euro</option><option value="AUD|A$">AUD — Australian Dollar</option></select></div>
+    </div>
+    <div class="price-cards">
+      <div class="pc intro"><div class="pclbl">Trial / Intro rate</div><div class="pcval" id="pI">R200</div><div class="pcdesc">First session or free 20-min trial</div></div>
+      <div class="pc std"><div class="pclbl">Standard session</div><div class="pcval" id="pS">R280</div><div class="pcdesc">Your regular 1-on-1 rate</div></div>
+      <div class="pc bun"><div class="pclbl">5-session pack</div><div class="pcval" id="pB">R1,260</div><div class="pcdesc">10% off — paid upfront, best for cash flow</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">What the top 1% of ESL teachers know about pricing</div>
+    <div class="irow"><div class="dot"></div><div><strong>Never start at your highest rate.</strong> Set a launch price for your first 10 students then raise it. Tell them: "This is my launch rate — lock it in before I increase."</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Sell packages, not sessions.</strong> A 5 or 10-session bundle paid upfront guarantees income, commits the student, and cuts no-shows to nearly zero.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Group classes are leverage.</strong> 4 students at 70% of your 1-on-1 rate = 280% of one session's income for the same hour of your time.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Never negotiate your rate downward.</strong> Offer a shorter session or group class — never devalue your 1-on-1 work.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Raise rates after every 5 new students.</strong> When slots fill, your price goes up. Scarcity is real and it filters for serious students automatically.</div></div>
+  </div>
+</div>
+
+<!-- GET BOOKINGS -->
+<div id="sec-bookings" class="sec-view">
+  <div class="sec-hero"><div class="sec-tag">✦ Module 9</div><h2>How to get bookings — the real way</h2><p>No ads. No website. No expensive setup. These are the five strategies that fill independent ESL teacher calendars consistently — ranked by speed.</p></div>
+  <div class="card">
+    <div class="card-title">Strategy 1 — Warm network (fastest: days 1–2)</div>
+    <div class="funnel-step"><div class="fn">1</div><div class="fc"><h5>List 30 contacts</h5><p>People in your phone who are learning English or know someone who is. Personal connections only.</p></div></div>
+    <div class="funnel-step"><div class="fn">2</div><div class="fc"><h5>Send personal WhatsApp messages</h5><p>Not a broadcast — a real, personalised message to each person about them, not about you launching.</p></div></div>
+    <div class="funnel-step"><div class="fn">3</div><div class="fc"><h5>Offer a free 20-min trial</h5><p>No strings. Let them feel the method. A well-run trial converts at 50–70% to paid packages.</p></div></div>
+    <div class="funnel-step"><div class="fn">4</div><div class="fc"><h5>Ask for one referral from everyone</h5><p>Booked or not — "Do you know anyone who wants to improve their English?" This question multiplies your outreach for free.</p></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Strategy 2 — Facebook groups (days 2–4)</div>
+    <div class="irow"><div class="dot"></div><div>Join 5–8 groups: "Learn English online," "English speaking practice," "IELTS preparation," + one country-specific group for your target market</div></div>
+    <div class="irow"><div class="dot"></div><div>Comment genuinely on 3 posts per group for 2 days before posting anything yourself — build presence first</div></div>
+    <div class="irow"><div class="dot"></div><div>Post pure value: "3 reasons spoken English doesn't improve — and the fix." Zero selling. Pure help.</div></div>
+    <div class="irow"><div class="dot"></div><div>DM every person who likes or comments on your post within 6 hours — personalise every single message</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Strategy 3 — Short video content (days 3–7)</div>
+    <div class="irow"><div class="dot"></div><div><strong>One 60-second video per day</strong> on Instagram Reels + Facebook Reels. Repurpose the same video to TikTok and YouTube Shorts for triple reach with zero extra work.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Best performing formats:</strong> "Stop saying [wrong phrase], say THIS instead" / "5 phrases professional English speakers always use in meetings" / "Why your English sounds good but people still don't understand you"</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Every video is a booking magnet.</strong> DM everyone who comments or follows the same day — lead windows close fast.</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Strategy 4 — Teaching platforms as a funnel</div>
+    <div class="irow"><div class="dot"></div><div><strong>iTalki</strong> — largest ESL marketplace. List yourself, offer intro rates, collect reviews. 15–18% commission but use it to build social proof within 60 days.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Preply</strong> — strong in Europe and US. Higher early commission but large student base. Good alongside iTalki for diversity.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Goal: 10 reviews in 60 days</strong> then go fully independent. Your calendar should be YOUR asset — not a platform's.</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Strategy 5 — Referral system (most reliable long-term)</div>
+    <div class="irow"><div class="dot"></div><div>After lesson 2 or 3, ask: "If you know anyone wanting to improve their English, I'd love an introduction."</div></div>
+    <div class="irow"><div class="dot"></div><div>Offer a referral reward: they and the new student both get a free bonus 30-min session.</div></div>
+    <div class="irow"><div class="dot"></div><div>Give them a message to forward: "My teacher is brilliant — here's her link." Make it completely effortless.</div></div>
+    <div class="irow"><div class="dot"></div><div><strong>Referral math:</strong> 3 of every 10 students refer 1 person. Those refer 1 person. Your calendar fills itself within 3 months of consistent teaching.</div></div>
+  </div>
+</div>
+
+<!-- SPRINT -->
+<div id="sec-sprint" class="sec-view">
+  <div class="sec-hero"><div class="sec-tag">✦ Module 10</div><h2>The 7-Day Booking Sprint</h2><p>Your exact day-by-day action plan. Follow every step. No skipping. Teachers who do this fully get bookings. Teachers who "adapt" it and skip the uncomfortable parts don't.</p></div>
+  <div class="card">
+    <div class="card-title">Your booking tracker</div>
+    <div class="card-sub">Tap a slot when you get a confirmed booking. Target: 3 minimum, 5 is the win.</div>
+    <div class="tracker-row" id="trackerRow"></div>
+    <div class="bk-count" id="bkCount">0 <span>bookings confirmed</span></div>
+  </div>
+  <div id="sprintCont"></div>
+</div>
+
+<!-- SCRIPTS -->
+<div id="sec-scripts" class="sec-view">
+  <div class="sec-hero"><div class="sec-tag">✦ Module 11</div><h2>Scripts & message templates</h2><p>Copy these. Adapt the name. Send immediately. The teachers who book fastest are not the most experienced — they send the most personalised messages.</p></div>
+  <div class="ss-card"><div class="ss-head"><span class="ss-pill" style="background:#25D366;color:#000">WhatsApp</span><span style="font-size:13px;font-weight:500;color:var(--text-60)">Warm outreach — people you know</span></div><div class="ss-body">"Hey [Name]! Hope you're doing well. I just launched my online English teaching and immediately thought of you — I know you've been working on improving your English for [work/travel/confidence]. I'd love to offer you a completely free 20-minute trial this week — nothing like a classroom, you'll speak English the whole time. Want me to send you the booking link?"</div></div>
+  <div class="ss-card"><div class="ss-head"><span class="ss-pill" style="background:#1877F2;color:#fff">Facebook</span><span style="font-size:13px;font-weight:500;color:var(--text-60)">Group value post — no selling</span></div><div class="ss-body">"After working with hundreds of English learners, here are the 3 things that hold people back from speaking confidently: 1️⃣ They study grammar but never actually speak. 2️⃣ They're afraid of mistakes so they stay quiet. 3️⃣ They learned from books, not real conversations. The fix? Start speaking immediately — mistakes and all. Drop a 👋 if this resonates and I'll share my #1 exercise for breaking through the fear of speaking."</div></div>
+  <div class="ss-card"><div class="ss-head"><span class="ss-pill" style="background:#E1306C;color:#fff">Instagram</span><span style="font-size:13px;font-weight:500;color:var(--text-60)">DM to someone who followed or liked</span></div><div class="ss-body">"Hey [Name]! Thanks so much for following 😊 Are you currently working on your English? I specialise in helping [their type] speak with real confidence — all conversation, no boring drills. I have 2 free trial spots open this week if you'd like to experience the method. No pressure at all — just reaching out personally."</div></div>
+  <div class="ss-card"><div class="ss-head"><span class="ss-pill" style="background:#f5a623;color:#000">Follow-Up</span><span style="font-size:13px;font-weight:500;color:var(--text-60)">After trial — converting to paid</span></div><div class="ss-body">"[Name], it was such a pleasure having you in the trial — you did really well! I could already see [specific genuine thing you noticed]. I think we'd do brilliant work together consistently. I have two spots this month for regular students. Here are my packages: [list]. Which feels right for where you are? Really hoping to continue working with you — your progress will be remarkable."</div></div>
+  <div class="ss-card"><div class="ss-head"><span class="ss-pill" style="background:#00b09b;color:#fff">Referral</span><span style="font-size:13px;font-weight:500;color:var(--text-60)">Asking a current student</span></div><div class="ss-body">"Hey [Name]! I really enjoy our sessions and I can see how much you've grown. I'm opening 2 more spots this month and I'd love to work with more people like you. If you know anyone — colleague, friend, family member — who's been wanting to improve their English, could you send them my way? If they book even one session, I'll give you a free bonus 30-minute session as a thank you 💚"</div></div>
+</div>
+
+<!-- OBJECTIONS -->
+<div id="sec-objections" class="sec-view">
+  <div class="sec-hero"><div class="sec-tag">✦ Module 12</div><h2>Handle objections with confidence</h2><p>Every prospect will have doubts. These are the most common ones and exactly what to say — not to manipulate, but to genuinely help them decide.</p></div>
+  <div class="card">
+    <div class="obj-card"><div class="obj-q">"It's too expensive. I can find cheaper on iTalki."</div><div class="obj-a">"You're right — cheaper options exist and I respect that. The difference is the results timeline. Most platform sessions are conversation practice; what I offer is a structured direct approach where you see measurable speaking improvement within 2–3 sessions. Start with one package and judge by results. If you don't feel the progress, I'll refund the difference."</div></div>
+    <div class="obj-card"><div class="obj-q">"I don't have time right now."</div><div class="obj-a">"I completely understand — that's why I designed focused 60-minute sessions. One hour a week consistently outperforms 30 minutes of daily app-based studying every time. I also offer 30-minute intensive sessions if time is really tight. What does your week look like — is there even one consistently free slot?"</div></div>
+    <div class="obj-card"><div class="obj-q">"I'm too embarrassed — my English is really bad."</div><div class="obj-a">"That feeling is exactly why you need this. I work with all levels and I promise: you will never be judged in my sessions. Mistakes are actually how we learn — I celebrate errors because they show me what to teach next. The students who worry most about their level always make the most progress. Let's do the free trial and let your English speak for itself."</div></div>
+    <div class="obj-card"><div class="obj-q">"Can't I just use Duolingo?"</div><div class="obj-a">"Absolutely — and I encourage it. But here's what Duolingo cannot do: listen to you speak, correct your specific errors in real time, or build a lesson around your actual goals. I've had students who used it for 3 years and couldn't hold a basic conversation. We resolved that in 4 sessions. Apps build knowledge. I build communication. They're different skills entirely."</div></div>
+    <div class="obj-card"><div class="obj-q">"I want to think about it."</div><div class="obj-a">"Of course — please do. I want to be transparent: I currently have [X] spots open and they fill within the week. The trial is completely free so there's nothing to lose by booking now while the slot exists. If after the trial you still want more time, absolutely no pressure. Want me to send the link right now while I have availability?"</div></div>
+  </div>
+  <div class="card card-g" style="text-align:center;padding:32px 24px">
+    <div class="card-title" style="font-size:28px;margin-bottom:10px">You are ready. Go teach.</div>
+    <p style="color:var(--text-60);font-size:14px;line-height:1.7;max-width:500px;margin:0 auto 20px">You have the method, the tools, the scripts, the platforms, the pricing, and the communication strategy. The only thing left is action. Your first students are out there right now.</p>
+    <button class="btn btn-gold" onclick="go('sprint',document.querySelector('[onclick*=sprint]'))">Start the 7-Day Sprint →</button>
+  </div>
+</div>
+
+  </div><!-- /content -->
+</main>
+</div><!-- /layout -->
+<script>
+// ===== ACCESS CODE SYSTEM =====
+// Each code maps to a student name. Codes are single-use per browser session.
+// In production, move this to a server-side check (Netlify Functions / Supabase).
+const CODES = {
+  'THULZ-AA01':'Student','THULZ-BB02':'Student','THULZ-CC03':'Student',
+  'THULZ-DD04':'Student','THULZ-EE05':'Student','THULZ-FF06':'Student',
+  'THULZ-GG07':'Student','THULZ-HH08':'Student','THULZ-II09':'Student',
+  'THULZ-JJ10':'Student','THULZ-2025':'Thulz' // admin / preview code
+};
+
+function unlock() {
+  const raw = document.getElementById('codeInput').value.trim().toUpperCase();
+  const inp = document.getElementById('codeInput');
+  const err = document.getElementById('lockErr');
+
+  if (!CODES[raw]) {
+    inp.classList.add('err');
+    err.classList.add('show');
+    err.textContent = 'Invalid code. Check your welcome email from ESL with Thulz.';
+    setTimeout(()=>inp.classList.remove('err'),400);
+    return;
+  }
+
+  // One-time use guard per browser session
+  const used = JSON.parse(localStorage.getItem('usedCodes')||'[]');
+  if (used.includes(raw) && raw !== 'THULZ-2025') {
+    inp.classList.add('err');
+    err.classList.add('show');
+    err.textContent = 'This code has already been used. Each code is single-use. Contact support if this is an error.';
+    setTimeout(()=>inp.classList.remove('err'),400);
+    return;
+  }
+
+  // Mark used and store session
+  used.push(raw);
+  localStorage.setItem('usedCodes', JSON.stringify(used));
+  sessionStorage.setItem('eslCode', raw);
+
+  document.getElementById('stuName').textContent = CODES[raw];
+
+  const ls = document.getElementById('lockScreen');
+  ls.style.transition = 'opacity 0.65s ease, transform 0.65s ease';
+  ls.style.opacity = '0';
+  ls.style.transform = 'scale(1.04)';
+  setTimeout(()=>ls.style.display='none', 650);
+}
+
+// Keep unlocked on reload within same session
+window.addEventListener('load',()=>{
+  const code = sessionStorage.getItem('eslCode');
+  if (code && CODES[code]) {
+    document.getElementById('stuName').textContent = CODES[code];
+    document.getElementById('lockScreen').style.display = 'none';
+  }
+  calcP();
+  buildSprint();
+  buildTracker();
+});
+
+// ===== FLASH SALE TIMER =====
+(function startTimer(){
+  let end = localStorage.getItem('flashEnd');
+  if (!end) { end = Date.now() + 24*60*60*1000; localStorage.setItem('flashEnd', end); }
+  end = parseInt(end);
+  function tick(){
+    const diff = Math.max(0, end - Date.now());
+    if(!diff){ document.getElementById('flashTimer').textContent='ENDED'; return; }
+    const h=Math.floor(diff/3600000).toString().padStart(2,'0');
+    const m=Math.floor(diff%3600000/60000).toString().padStart(2,'0');
+    const s=Math.floor(diff%60000/1000).toString().padStart(2,'0');
+    document.getElementById('flashTimer').textContent=`${h}:${m}:${s}`;
+  }
+  tick(); setInterval(tick,1000);
+})();
+
+// ===== NAVIGATION =====
+const SECS = ['dash','ikigai','method','prep','platforms','comms','noneng','materials','pricing','bookings','sprint','scripts','objections'];
+let CUR = 0;
+const META = {
+  dash:['Dashboard','Your complete ESL business command centre'],
+  ikigai:['Ikigai & Niche','Find your most profitable teaching focus'],
+  method:['The Direct Approach Method','Your teaching philosophy and framework'],
+  prep:['Pre-Launch Checklist','Everything you need before your first booking'],
+  platforms:['Platform Setup','Discord, Google Classroom, and your teaching tools'],
+  comms:['Communication Apps — WhatsApp & Beyond','How to connect with clients from every funnel'],
+  noneng:['Non-English Speaking Parents','Booking children\'s lessons across language barriers'],
+  materials:['Teaching Materials','The best free and paid resources, curated'],
+  pricing:['Pricing Calculator','Set rates that attract serious students'],
+  bookings:['Get Bookings','Proven strategies to fill your calendar'],
+  sprint:['7-Day Booking Sprint','Your exact day-by-day action plan'],
+  scripts:['Scripts & Templates','Copy-paste messages that get real responses'],
+  objections:['Handle Objections','Confident answers to every hesitation']
+};
+
+function go(id, btn){
+  document.querySelectorAll('.sec-view').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(n=>n.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  CUR = SECS.indexOf(id);
+  const m = META[id];
+  document.getElementById('tbTitle').textContent = m[0];
+  document.getElementById('tbSub').textContent = m[1];
+  window.scrollTo(0,0);
+}
+
+function nextSec(){ if(CUR<SECS.length-1){ const id=SECS[CUR+1]; go(id, document.querySelector(`[onclick*="'${id}'"]`)); } }
+function prevSec(){ if(CUR>0){ const id=SECS[CUR-1]; go(id, document.querySelector(`[onclick*="'${id}'"]`)); } }
+
+// ===== CHECKLIST =====
+function ck(label){
+  const cb = label.querySelector('input');
+  setTimeout(()=>{
+    label.classList.toggle('checked', cb.checked);
+    const all = document.querySelectorAll('.ck-label input');
+    const done = document.querySelectorAll('.ck-label input:checked');
+    const pct = all.length ? Math.round(done.length/all.length*100) : 0;
+    document.getElementById('progFill').style.width = pct+'%';
+    document.getElementById('progPct').textContent = pct+'%';
+    document.getElementById('dashDone').textContent = done.length;
+    if(done.length > 0) label.closest('.sb-item') && label.closest('.sb-item').classList.add('done');
+  },10);
+}
+
+// ===== IKIGAI =====
+function genNiche(){
+  const v1=document.getElementById('ik1').value, v2=document.getElementById('ik2').value,
+        v3=document.getElementById('ik3').value, v4=document.getElementById('ik4').value;
+  if(!v1||!v2||!v3||!v4){ alert('Please select one option from all four quadrants.'); return; }
+  document.getElementById('nicheText').innerHTML=`I am an ESL teacher who specialises in <strong>${v3.toLowerCase()}</strong>. I use the direct approach method, drawing on my ability to <strong>${v2.toLowerCase()}</strong>, focusing on <strong>${v1.toLowerCase()}</strong>, delivered as <strong>${v4.toLowerCase()}</strong>.`;
+  document.getElementById('nicheAction').textContent=`→ Target students: people frustrated that "${v3.toLowerCase()}" hasn't happened despite years of study. Find them in Facebook groups, WhatsApp communities, and your warm network.`;
+  document.getElementById('nicheOut').style.display='block';
+}
+
+// ===== PRICING =====
+function calcP(){
+  const exp=parseFloat(document.getElementById('pExp').value)||1;
+  const niche=parseFloat(document.getElementById('pNiche').value);
+  const len=parseFloat(document.getElementById('pLen').value);
+  const cv=document.getElementById('pCurr').value.split('|');
+  const curr=cv[0], sym=cv[1];
+  const base={ZAR:280,USD:18,GBP:14,EUR:16,'AUD':26}[curr]||280;
+  const mult=1+Math.min(exp,8)*0.05;
+  const std=Math.round(base*len*niche*mult);
+  const f=n=>sym+n.toLocaleString();
+  document.getElementById('pI').textContent=f(Math.round(std*0.7));
+  document.getElementById('pS').textContent=f(std);
+  document.getElementById('pB').textContent=f(Math.round(std*5*0.88));
+}
+
+// ===== 7-DAY SPRINT =====
+const SPRINT=[
+  {day:1,bg:'rgba(201,168,76,0.15)',c:'#C9A84C',title:'Profile & offer goes live',goal:'Get visible. Be findable. Announce your presence to the world.',
+   tasks:['Write and post your teacher bio on Facebook, Instagram, and WhatsApp Status — include your niche, your method, and your booking link','Send your 60-second intro video to your closest 20 contacts via WhatsApp with a personal, warm note about why you thought of them','Set up Calendly with your free 20-min trial slot and share the link in every bio and status','Update LinkedIn headline to: ESL Teacher | Direct Approach | [Your Niche]'],
+   script:'"Hey [Name]! I just launched my online English teaching and I\'m offering free 20-minute trial sessions this week. I use the direct approach — all real conversation, zero boring grammar drills. Would you be interested, or know someone who would? Here\'s my link: [Calendly]"'},
+  {day:2,bg:'rgba(46,196,182,0.1)',c:'#2EC4B6',title:'Facebook groups blitz',goal:'Get in front of 500+ potential students for free. Today.',
+   tasks:['Join 5 groups: "Learn English online", "English speaking practice", "IELTS preparation", "English learners community" + one country-specific group for your target market','Comment genuinely on 3 posts per group before posting anything yourself — never mention your services yet','Post one pure VALUE post in 2 groups: "3 reasons spoken English doesn\'t improve — and the fix." Zero selling.','DM everyone who likes or comments on your post within 6 hours — personalise every single message'],
+   script:'"Hey [Name], thanks for engaging with my post! Are you currently working on improving your English? I\'m an ESL teacher with a completely free 20-minute trial this week — no commitment, just come and experience the method. Would that interest you?"'},
+  {day:3,bg:'rgba(155,89,182,0.1)',c:'#9B59B6',title:'Direct DM outreach day',goal:'Send 30 personalised messages. Get 5–8 trial bookings.',
+   tasks:['Send 20 DMs to people who engaged with Day 1 and 2 posts — personalise every single one','Send 10 messages to warm network contacts you haven\'t reached yet','Post your second value post: "The one exercise I give every student on Day 1 that changes how they speak"','Follow up with anyone who said "interested" but hasn\'t booked yet — send the Calendly link directly, don\'t wait for them to ask'],
+   script:'"Hey [Name]! Just following up — I still have 3 free trial slots this week. Even 20 minutes could change how you think about your English. Here\'s the link: [link] 😊"'},
+  {day:4,bg:'rgba(224,92,92,0.1)',c:'#E05C5C',title:'Run your first free trials',goal:'Deliver exceptional trials. Convert 50–70% to paid packages.',
+   tasks:['Run your free 20-minute trials — tight and impressive: warm-up, 1 topic, 1 wow correction moment, close with your packages','At the end of EVERY trial say: "I\'d love to continue working with you — I have 2 monthly spots. Can I share the package options?"','Send a WhatsApp follow-up within 2 hours of every trial — warm, personal, include your pricing and packages','Post: "I just ran my first trials today — the progress in 20 minutes was incredible. DM me if you want one of the last 2 spots this week."'],
+   script:'"[Name], it was such a joy having you in the trial! You did really well — I loved how you [specific genuine observation]. I think we\'d do brilliant work together. I have 2 spots open this month. Here are my packages: [list]. Which feels right? Really hoping to hear a yes 😊"'},
+  {day:5,bg:'rgba(76,175,125,0.1)',c:'#4CAF7D',title:'Social proof & referrals',goal:'Turn your first students into your marketing team.',
+   tasks:['Ask every trial student (booked or not) for a short voice note or text testimonial about their experience','Post the testimonial (with permission) TODAY — social proof converts better than any sales copy you could write','Message first booked students: "If your friend books, you both get a free bonus 30-min session" — make it effortless to refer','Post your first Reels / TikTok: 60-second teaching video ending with your booking link'],
+   script:'"Hey [Name]! I\'m so glad you enjoyed the trial. Could I ask a tiny favour? A quick voice note or message about your experience helps me so much — it shows potential students what to expect. And if you loved it, passing my link to one friend who needs this is the best thank you 💚"'},
+  {day:6,bg:'rgba(201,168,76,0.1)',c:'#C9A84C',title:'Convert trials to paid packages',goal:'Close every open conversation. Secure your recurring income.',
+   tasks:['Follow up with every trial student who hasn\'t committed yet — warm, not pushy, genuine','Offer a time-sensitive incentive: "Keeping my launch rate until Sunday — after that it increases 15%"','Post your pricing clearly on all platforms — hidden pricing kills conversions, always','Send your pricing to every warm lead who asked "how much?" this week but hasn\'t received it yet'],
+   script:'"Hey [Name]! Quick heads up — I\'m closing my launch pricing this Sunday. After that my rates go up as I fill my last spots. I have one spot at the current rate I\'d love to hold for you. Just let me know and I\'ll lock it in right now. No pressure either way 🙏"'},
+  {day:7,bg:'rgba(240,237,230,0.06)',c:'#F0EDE6',title:'Review, celebrate & relaunch',goal:'Count every win. Set up week 2 to be even bigger.',
+   tasks:['Count your bookings — every single one is a win. Celebrate it out loud on social media.','Post a warm "Week 1 reflection" — what you taught, what you learned, how many students you worked with','Identify your top 2 booking sources — double down on those in week 2, drop what didn\'t perform','Set up a waiting list if you\'re approaching full — "Now accepting names for next month\'s cohort" creates urgency automatically'],
+   script:'"One week ago I launched my ESL teaching. Here\'s what happened: [share your results warmly]. What I learned is that [one genuine insight]. If you\'ve been on the fence — this is your sign. I have [X] spots opening in week 2. Comment or DM me and I\'ll send you the details 🌍"'}
+];
+
+function buildSprint(){
+  const c=document.getElementById('sprintCont');
+  SPRINT.forEach((d,i)=>{
+    const div=document.createElement('div');
+    div.className='sprint-day';
+    div.innerHTML=`<div class="sp-hdr" onclick="toggleSp(${i})">
+      <div class="sp-dot" style="background:${d.bg};color:${d.c};border:1.5px solid ${d.c}40">D${d.day}</div>
+      <div class="sp-info"><h4>${d.title}</h4><p>${d.goal}</p></div>
+      <div class="sp-chev" id="sch${i}">▼</div></div>
+      <div class="sp-body" id="sb${i}">
+        <div style="margin-bottom:12px;padding-top:4px">${d.tasks.map((t,ti)=>`<div class="sp-task"><span class="tn">${ti+1}.</span><span>${t}</span></div>`).join('')}</div>
+        <div class="script-box"><div class="script-label">📨 Message to send today</div>${d.script}</div>
+      </div>`;
+    c.appendChild(div);
+  });
+}
+
+function toggleSp(i){
+  const b=document.getElementById('sb'+i), ch=document.getElementById('sch'+i);
+  const open=b.classList.toggle('open');
+  ch.classList.toggle('open',open);
+}
+
+function buildTracker(){
+  const r=document.getElementById('trackerRow');
+  for(let i=1;i<=5;i++){
+    const s=document.createElement('div');
+    s.className='ts'; s.id='ts'+i;
+    s.innerHTML=`<span class="tsn">${i}</span>Tap to confirm`;
+    s.onclick=()=>{
+      s.classList.toggle('booked');
+      s.innerHTML=s.classList.contains('booked')?`<span class="tsn">${i}</span>✓ Booked`:`<span class="tsn">${i}</span>Tap to confirm`;
+      const cnt=document.querySelectorAll('.ts.booked').length;
+      const el=document.getElementById('bkCount');
+      el.innerHTML=`${cnt} <span>booking${cnt!==1?'s':''} confirmed</span>`;
+      if(cnt>=3) el.style.color='var(--green)';
+    };
+    r.appendChild(s);
+  }
+}
+</script>
+</body>
+</html>
